@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a14'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23d9b45f'%3E%D9%A1%D9%A0%3C/text%3E%3C/svg%3E">
+<title>تحدّي العشرة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#d9b45f;--g2:#f6e2a6;--ink:#f3efe4;--dim:#a9a6b8;--line:rgba(217,180,95,.25);--red:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(1200px 700px at 80% -10%,#2a2150,transparent 60%),radial-gradient(900px 600px at 0 100%,#0e3a44,transparent 60%),#0b0a14;background-attachment:fixed}
+h1,h2{font-family:Amiri,serif;color:var(--g2)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:14px;padding:12px 24px;font-weight:700;transition:.25s}
+button:hover{border-color:var(--g);transform:translateY(-1px)}
+button.gold{background:linear-gradient(135deg,var(--g2),var(--g) 55%,#a9812f);color:#1d1606;border:0;box-shadow:0 10px 30px rgba(217,180,95,.25)}
+input{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:13px 18px;outline:0;width:100%}
+input:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(217,180,95,.18)}
+#app{max-width:1440px;margin:auto;min-height:100vh;padding:20px 40px;display:flex;flex-direction:column;gap:14px}
+.panel{background:linear-gradient(160deg,rgba(40,35,70,.95),rgba(18,16,32,.97));border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:34px}
+.center{margin:auto;width:min(720px,100%);text-align:center;animation:in .5s}
+.center h1{font-size:56px}
+.row{display:flex;gap:14px;align-items:center;justify-content:center}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+
+.err{color:#ff8b8f;min-height:26px}
+header{display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:30px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:7px 20px;color:var(--g2);font-weight:700}
+#scores{display:flex;gap:12px}
+.team{flex:1;text-align:center;border:2px solid transparent;background:rgba(255,255,255,.05);border-radius:18px;padding:8px;transition:.35s;min-width:0;overflow:hidden}
+.team b{display:block;font-size:30px;color:var(--g2);font-variant-numeric:tabular-nums}
+
+.team small{display:block;height:18px;color:var(--g);font-weight:800}
+.team.on{border-color:var(--g);background:rgba(217,180,95,.12);box-shadow:0 0 30px rgba(217,180,95,.25)}
+.q{text-align:center}
+.q h2{font-size:38px;line-height:1.45;margin:4px 0 6px}
+.q p{color:var(--dim)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 22px;color:var(--g2)!important;font-weight:700;letter-spacing:.5px;margin-bottom:14px}
+.rank{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(217,180,95,.16);color:var(--g2);font-style:normal;font-weight:800;font-size:16px;margin-inline-end:10px}
+.res.first span{color:var(--g2);font-weight:800}
+.res.first{background:linear-gradient(90deg,rgba(217,180,95,.12),transparent)}
+details.rules{text-align:right;color:var(--dim);line-height:1.9;margin:6px 22px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+details.rules summary{cursor:pointer;color:var(--g2);font-weight:700;text-align:center;list-style:none}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules .rtxt{padding-top:10px}
+.warn{color:#ffb4a8!important;font-size:14px}
+#board{display:grid;grid-template-rows:repeat(5,74px);grid-auto-flow:column;grid-auto-columns:1fr;gap:10px 20px}
+.card{perspective:900px}
+.inner{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.open .inner{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 20px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.front{background:linear-gradient(135deg,#27224a,#161329);justify-content:center}
+.front b{font-size:32px;color:var(--g)}
+.back{transform:rotateX(180deg);background:linear-gradient(135deg,#f6e2a6,#c99d42);color:#1d1606}
+.back.bomb{background:linear-gradient(135deg,#b3262d,#4d0c14);color:#fff}
+.back strong{font-size:23px;flex:1}
+.back em{font-style:normal;opacity:.75;font-size:15px}
+.back b{font-size:28px}
+#controls{display:flex;gap:12px}
+#guess{font-size:22px}
+#msg{text-align:center;min-height:28px;font-size:20px;font-weight:700}
+#overlay{position:fixed;inset:0;background:rgba(5,4,10,.8);backdrop-filter:blur(6px);display:flex;padding:30px;overflow:auto;z-index:5;animation:in .4s}
+#overlay .center{width:min(900px,100%);background:linear-gradient(160deg,#1c1836,#100e1e);border-color:rgba(217,180,95,.45)}
+.res{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px;font-size:21px}
+.pos{color:#76d6a0}.neg{color:#ff7b80}
+.left{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0}
+.left span{opacity:.55;border:1px dashed var(--line);border-radius:12px;padding:6px 12px}
+.shake{animation:shake .7s}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:9;display:grid;place-items:center;font-size:190px;background:rgba(220,30,40,.3);animation:flash 1.4s forwards}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes shake{20%,60%{transform:translateX(-16px)}40%,80%{transform:translateX(16px)}}
+@keyframes flash{70%{opacity:1}to{opacity:0}}
+
+@media(max-width:700px){#app{padding:12px}#board{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:70px}#scores,#controls{flex-wrap:wrap}.names{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>Math.abs(n).toLocaleString('en-US');
+const fmt=(n,plus)=>`<bdi dir="ltr">${n<0?'-':plus&&n>0?'+':''}${num(n)}</bdi>`;
+const RULE='القنبلة تنقص قيمة الجابة';
+let data,count=2,names=[],G,used=new Set(),muted=false,ac;
+
+function norm(s){
+  return String(s).toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
+    .replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+    .split(' ').map(w=>w.replace(/^ال(?=.{2,})/,'')).join(' ');
+}
+function find(input){
+  const x=norm(input),tight=s=>s.replace(/ /g,'');
+  const cand=G.q.answers.map((a,i)=>({i,names:[a.text,...(a.aliases||[])].map(norm)}));
+  const exact=cand.filter(c=>c.names.some(n=>tight(n)===tight(x))).map(c=>c.i);
+  if(exact.length)return [...new Set(exact)];
+  const has=(a,b)=>b.length>=3&&` ${a} `.includes(` ${b} `);
+  return [...new Set(cand.filter(c=>c.names.some(n=>has(x,n)||has(n,x))).map(c=>c.i))];
+}
+function sound(type){
+  if(muted)return;
+  try{
+
+    ac=ac||new AudioContext();
+    const notes={good:[523,659,784],bad:[220,165],boom:[110,75,45],win:[523,659,784,1047]}[type];
+    notes.forEach((f,i)=>{
+      const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.12;
+      o.type=type==='boom'?'sawtooth':'triangle';o.frequency.value=f;
+      v.gain.setValueAtTime(.14,t);v.gain.exponentialRampToValueAtTime(.001,t+.3);
+      o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.3);
+    });
+  }catch(e){}
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function start(){
+  app.innerHTML=`<div class="panel center">
+  <h1>${esc(data.meta?.title||'تحدّي العشرة')}</h1>
+  <details class="rules" open><summary>كيف نلعب؟</summary><div class="rtxt">• <b>الأصعب يدفع أكثر:</b> الجابة رقم 10 = 10 نقاط، والجابة الأشيع رقم 1 = نقطة وحدة.<br>• لكل فريق تخمين واحد في كل سؤال.<br>• تحت جابتين قنبلتان مخفيتان: القنبلة تنقص قيمة الجابة من نقاط الفريق.<br>• المباراة 8 أسئلة، وكل سؤال 10 أجوبة.</div></details>
+  <div class="row"><button id="minus">−</button><b>عدد الفرق: ${num(count)}</b><button id="plus">+</button></div>
+  <form id="setup"><div class="names">${Array.from({length:count},(_,i)=>`<input maxlength="20" data-i="${i}" value="${esc(names[i]??'فريق '+(i+1))}">`).join('')}</div>
+  <p class="err" id="err"></p><button class="gold">ابدأ اللعب</button></form></div>`;
+  const save=()=>app.querySelectorAll('[data-i]').forEach(e=>names[e.dataset.i]=e.value);
+  $('#minus').onclick=()=>{save();count=Math.max(2,count-1);start()};
+  $('#plus').onclick=()=>{save();count=Math.min(6,count+1);start()};
+  $('#setup').onsubmit=e=>{
+    e.preventDefault();save();
+    const list=names.slice(0,count).map(n=>n.trim().replace(/\s+/g,' '));
+    if(list.some(n=>!n))return $('#err').textContent='في اسم فاضي';
+    if(new Set(list.map(n=>n.toLowerCase())).size<count)return $('#err').textContent='في اسمين متطابقين';
+    newMatch(list);
+  };
+}
+function newMatch(list){
+  const size=Math.min(data.meta?.roundSize||8,data.questions.length);
+
+  let pool=shuffle(data.questions.filter(q=>!used.has(q.id)));
+  if(pool.length<size){
+    used.clear();
+    pool=pool.concat(shuffle(data.questions.filter(q=>!pool.includes(q))));
+  }
+  const qs=pool.slice(0,size);
+  qs.forEach(q=>used.add(q.id));
+  G={qs,n:0,teams:list.map(name=>({name,score:0,shown:0}))};
+  question();
+}
+function question(){
+  const t=G.teams.length;
+  Object.assign(G,{q:G.qs[G.n],open:new Set(),bombs:new Set(shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,2)),turns:0,start:G.n%t,gain:Array(t).fill(0),hits:[],lock:false});
+  const q=G.q;
+  app.innerHTML=`<header><span class="pill">السؤال ${num(G.n+1)} من ${num(G.qs.length)}</span><h1>${esc(data.meta?.title||'تحدّي العشرة')}</h1><button id="mute">${muted?'🔇':'🔊'}</button></header>
+  <div id="scores">${G.teams.map(x=>`<div class="team">${esc(x.name)}<b>${fmt(x.shown)}</b><small></small></div>`).join('')}</div>
+  <div class="q"><p class="chip">${esc(q.category)}</p><h2>${esc(q.question)}</h2><p>المقياس: ${esc(q.metric)}${q.unit?' ('+esc(q.unit)+')':''}</p>
+  <p class="warn">💣 القنبلة تنقص قيمة الجابة · الأصعب يدفع أكثر: رقم 10 = 10 نقاط، رقم 1 = نقطة وحدة</p></div>
+  <div id="board">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<div class="card" id="c${i}"><div class="inner"><div class="face front"><b>${num(i+1)}</b></div><div class="face back"></div></div></div>`).join('')}</div>
+  <div id="msg"></div>
+  <form id="controls"><input id="guess" autocomplete="off" placeholder="اكتب تخمين الفريق..."><button class="gold">تأكيد</button><button type="button" id="skip">إجابة غلط</button></form>`;
+  $('#mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊'};
+  $('#skip').onclick=()=>{if(!G.lock)wrong()};
+  $('#controls').onsubmit=e=>{e.preventDefault();guess()};
+  turnMark();$('#guess').focus();
+}
+const current=()=>(G.start+G.turns)%G.teams.length;
+function turnMark(){
+  app.querySelectorAll('.team').forEach((e,i)=>{
+    const on=i===current()&&!G.lock;
+    e.classList.toggle('on',on);
+    e.querySelector('small').textContent=on?'الدور الآن':'';
+
+  });
+}
+function say(text,cls=''){const m=$('#msg');m.textContent=text;m.className=cls}
+function guess(){
+  if(G.lock)return;
+  const input=$('#guess'),val=input.value;
+  if(!norm(val))return say('اكتب جابة أولاً');
+  const found=find(val);
+  input.select();
+  if(!found.length)return wrong();
+  if(found.length>1)return say('الجابة غير محددة، اكتبها بشكل أدق');
+  const i=found[0];
+  if(G.open.has(i)){say(`مأخوذة — ${G.teams[current()].name} صفر`,'neg');return endTurn();}
+  const team=current(),boom=G.bombs.has(i),pts=(i+1)*(boom?-1:1),a=G.q.answers[i];
+  G.open.add(i);
+  G.gain[team]+=pts;G.teams[team].score+=pts;
+  const card=$('#c'+i),back=card.querySelector('.back');
+  back.innerHTML=`<b>${num(i+1)}</b><strong>${boom?'💣 ':''}${esc(a.text)}</strong><em>${esc(a.note)}</em>`;
+  back.classList.toggle('bomb',boom);
+  card.classList.add('open');
+  if(boom){
+    G.hits.push(`${G.teams[team].name}: ${a.text} (-${num(i+1)})`);
+    explode();
+    say(`💥 قنبلة! ${G.teams[team].name} خسر ${num(i+1)}`,'neg');
+  }else{
+    sound('good');
+    say(`صح! +${num(i+1)} لـ ${G.teams[team].name}`,'pos');
+  }
+  countUp(team);
+  endTurn();
+}
+function wrong(){
+
+  sound('bad');
+  say('إجابة غلط','neg');
+  endTurn();
+}
+function explode(){
+  sound('boom');
+  app.classList.add('shake');
+  const f=document.createElement('div');
+  f.className='flash';f.textContent='💥';
+  document.body.append(f);
+  setTimeout(()=>{f.remove();app.classList.remove('shake')},1400);
+}
+function countUp(i){
+  const t=G.teams[i],el=app.querySelectorAll('.team b')[i],from=t.shown,t0=performance.now();
+  t.shown=t.score;
+  const step=now=>{
+    const p=Math.max(0,Math.min(1,(now-t0)/700));
+    el.innerHTML=fmt(Math.round(from+(t.score-from)*p));
+    if(p<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function endTurn(){
+  G.turns++;G.lock=true;turnMark();
+  $('#guess').value='';
+  if(G.turns>=G.teams.length||G.open.size===10)return setTimeout(summary,1700);
+  setTimeout(()=>{G.lock=false;turnMark();$('#guess').focus()},900);
+}
+function overlay(html){
+  const o=document.createElement('div');
+  o.id='overlay';o.innerHTML=`<div class="panel center">${html}</div>`;
+  app.append(o);
+
+}
+function summary(){
+  const last=G.n===G.qs.length-1;
+  const left=[0,1,2,3,4,5,6,7,8,9].filter(i=>!G.open.has(i)).map(i=>{
+    const a=G.q.answers[i];
+    return `<span>${num(i+1)} · ${esc(a.text)} <small>${esc(a.note)}</small></span>`;
+  }).join('');
+  overlay(`<h1>نتيجة الجولة</h1>${G.teams.map((t,i)=>`<div class="res"><span>${esc(t.name)}</span><b class="${G.gain[i]<0?'neg':G.gain[i]>0?'pos':''}">${fmt(G.gain[i],true)}</b></div>`).join('')}
+  <p style="margin-top:16px">${G.hits.length?'💣 انضرب بالقنبلة: '+G.hits.map(esc).join('، '):'ولا قنبلة انفجرت'}</p>
+  <div class="left">${left}</div><button class="gold" id="next">${last?'النتيجة النهائية':'السؤال التالي'}</button>`);
+  $('#next').onclick=()=>{if(last)return finish();G.n++;question()};
+  $('#next').focus();
+}
+function finish(){
+  const sorted=[...G.teams].sort((a,b)=>b.score-a.score);
+  sound('win');
+  app.innerHTML=`<div class="panel center"><h1>الترتيب النهائي</h1>${sorted.map(t=>{
+    const r=sorted.findIndex(x=>x.score===t.score);
+    return `<div class="res${r===0?' first':''}"><span><i class="rank">${num(r+1)}</i> ${esc(t.name)}</span><b>${fmt(t.score)}</b></div>`;
+  }).join('')}<br><button class="gold" id="again">مباراة جديدة</button></div>`;
+  $('#again').onclick=start;
+  $('#again').focus();
+}
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat)e.preventDefault()});
+fetch('questions.json')
+  .then(r=>{if(!r.ok)throw 0;return r.json()})
+  .then(d=>{
+    d.questions=d.questions.filter(q=>q.answers?.length===10);
+    if(!d.questions.length)throw 0;
+    data=d;start();
+  })
+  .catch(()=>app.innerHTML='<div class="panel center"><h2>تعذّر تحميل questions.json</h2><p>ضع الملف بجانب index.html، ثم شغّل في نفس المجلد:</p><p dir="ltr">python -m http.server 8000</p><p dir="ltr">http://localhost:8000</p></div>');
+
+</script>
+</body>
+</html>
